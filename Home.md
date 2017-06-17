@@ -7,7 +7,9 @@ In this project we are going to analyze Aviation Data using Google's Compute Eng
 - Tableau
 
 
-## Step 1: Downloading our data on the virtual machine
+## Step 1: Prerequisites/Preparation
+
+### 1.1 Downloading our data on the virtual machine
 The dataset that we want to use is publicly available through google drive and comes from the U.S. Department of Transportation’s Bureau of Transportation Statistics. In order to download it directly on our virtual machie we are going to use a python script (under the name gdown.py) that takes care of the intermediate steps required in order to go through the virus scan messages and the corresponding redirections.
 ```python
 # This python script helps us download large files from Google Drive, handling the warnings and redirections.
@@ -72,7 +74,131 @@ t,Cancelled,CancellationCode,Diverted,CarrierDelay,WeatherDelay,NASDelay,Securit
 15,2008,1,3,4,1029.0,1020,1021.0,1010,WN,2272,N263WN,52.0,50.0,37.0,11.0,9.0,IND,MDW,162,6.0,9.0,0,N,0,,,,,
 ```
 
-We will see a bit further below what these data correspond to and which parts of it we are going to actually use.
+We will see in the next sessions what these data correspond to and which parts of it we are going to actually use.
+
+### 1.2 - Java and Hadoop Installation
+A detailed walkthrough for Java and Hadoop installations is already provided by the lesson's wiki pages. Since we are going to use the same VMs for this project, the process needs not be repeated here.
+
+### 1.3 - Pig Installation
+Download pig
+```
+cd ..
+root@s01:/home/g_choumos/bds_project# wget http://apache.forthnet.gr/pig/pig-0.17.0/pig-0.17.0.tar.gz
+```
+
+Untar the downloaded tarball
+```
+root@s01:/home/g_choumos/bds_project# tar zxf pig-0.17.0.tar.gz
+root@s01:/home/g_choumos/bds_project# ll
+total 225220
+drwxr-xr-x  4 root      root           4096 Jun 17 11:18 ./
+drwxr-xr-x  7 g_choumos g_choumos      4096 Jun 17 08:35 ../
+drwxr-xr-x  4 root      root           4096 Jun 17 10:08 BigDataSystems-Project/
+drwxr-xr-x 16 root      root           4096 Jun  2 13:42 pig-0.17.0/
+-rw-r--r--  1 root      root      230606579 Jun 16 18:10 pig-0.17.0.tar.gz
+```
+
+Move the extracted folder in the same directory that Hadoop and Java are installed
+```
+root@s01:/home/g_choumos/bds_project# mv pig-0.17.0 /opt
+```
+### 1.4 - Pig Configuration
+We'll need to add some variables in `.bashrc`
+* `PIG_HOME` will hold the path to the pig installation
+* `PATH` will be appended with it
+* `PIG_CLASSPATH` is the directory that contains the core-site.xml, hdfs-site.xml and mapred-site.xml files
+
+So open up bash with and append the following
+```
+export PIG_HOME=/opt/pig-0.17.0
+export PATH =$PATH:/opt/pig-0.17.0/bin
+export PIG_CLASSPATH=$HADOOP_HOME/etc/hadoop
+```
+Then source it manually to let it know of your additions
+```
+root@s01:~# source ~/.bashrc
+```
+
+Time to verify whether the installation was successful
+```
+root@s01:~# pig -version
+Apache Pig version 0.17.0 (r1797386) 
+compiled Jun 02 2017, 15:41:58
+```
+Seems good!
+
+### 1.5 - Installing Apache Hive
+Download Apache Hive
+```
+root@s01:/home/g_choumos/bds_project/BigDataSystems-Project# wget http://apache.forthnet.gr/hive/hive-1.2.2/apache-hive-1.2.2-bin.tar.gz
+```
+
+Extract it
+```
+root@s01:/home/g_choumos/bds_project/BigDataSystems-Project# tar zxf apache-hive-1.2.2-bin.tar.gz
+```
+
+Move the extracted folder into the directory where hadoop, java and pig are
+```
+root@s01:/home/g_choumos/bds_project/BigDataSystems-Project# mv apache-hive-1.2.2-bin/ /opt
+```
+
+We now need to add a few more variables to our .bashrc file. So open it
+```
+vi ~/.bashrc
+```
+and append it with the following
+```
+export HIVE_HOME=/opt/apache-hive-1.2.2-bin/
+export PATH=$PATH:$HIVE_HOME/bin
+export CLASSPATH=$CLASSPATH:$HADOOP_HOME/lib/*:.
+export CLASSPATH=$CLASSPATH:/opt/apache-hive-1.2.2-bin/lib/*:.
+```
+then source `.bashrc` to let it know of our changes
+```
+root@s01:/home/g_choumos/bds_project/BigDataSystems-Project# source ~/.bashrc
+```
+
+### 1.6 - Hive configuration
+Create a `hive-env.sh` file by copying from the template
+```
+root@s01:/home/g_choumos/bds_project/BigDataSystems-Project# cp $HIVE_HOME/conf/hive-env.sh.template $HIVE_HOME/conf/hive-env.sh
+```
+
+Edit it by appending the following
+```
+export HADOOP_HOME=/opt/hadoop-2.7.3
+```
+
+### 1.7 - Some extra jars that we will need for HCatalog
+We'll use the Google Drive downloader script we used earlier
+```
+root@s01:/home/g_choumos/bds_project/BigDataSystems-Project# python gdown.py "0ByJLBTmJojjzTW9Vc2VVRGJSMlk" /home/g_choumos/bds_project/BigDataSystems-Project/slf4j-api-*.jar
+root@s01:/home/g_choumos/bds_project/BigDataSystems-Project# python gdown.py "0ByJLBTmJojjzUkw4NlhhdXdzRkE" /home/g_choumos/bds_project/BigDataSystems-Project/hive-hcatalog-hbase-storage-hand
+ler-0.13.1.jar
+```
+
+Move the first one to the `$HIVE_HOME/lib` directory
+```
+root@s01:/home/g_choumos/bds_project/BigDataSystems-Project# mv slf4j-api-\*.jar $HIVE_HOME/lib/
+```
+
+And the second one into the hcatalog lib
+```
+root@s01:/home/g_choumos/bds_project/BigDataSystems-Project# mv hive-hcatalog-hbase-storage-handler-0.13.1.jar $HIVE_HOME/hcatalog/share/hcatalog/
+```
+
+Append the following to `.bashrc`
+```
+#SET HCAT_HOME
+export HCAT_HOME=$HIVE_HOME/hcatalog
+export PATH=$PATH:$HCAT_HOME/bin
+```
+
+And source it to make it aware of our changes
+```
+root@s01:/home/g_choumos# source ~/.bashrc
+```
 
 ### Overview of our next steps
 [[https://github.com/gchoumos/BigDataSystems-Project/blob/master/images/bds_project_diagram.png|alt=Project Overview]]
@@ -116,74 +242,25 @@ Found 1 items
 
 ## Step 3: Using Pig to pre-process the data
 
-### 3.1 - Pig Installation
-Download pig
-```
-cd ..
-root@s01:/home/g_choumos/bds_project# wget http://apache.forthnet.gr/pig/pig-0.17.0/pig-0.17.0.tar.gz
-```
-
-Untar the downloaded tarball
-```
-root@s01:/home/g_choumos/bds_project# tar zxf pig-0.17.0.tar.gz
-root@s01:/home/g_choumos/bds_project# ll
-total 225220
-drwxr-xr-x  4 root      root           4096 Jun 17 11:18 ./
-drwxr-xr-x  7 g_choumos g_choumos      4096 Jun 17 08:35 ../
-drwxr-xr-x  4 root      root           4096 Jun 17 10:08 BigDataSystems-Project/
-drwxr-xr-x 16 root      root           4096 Jun  2 13:42 pig-0.17.0/
--rw-r--r--  1 root      root      230606579 Jun 16 18:10 pig-0.17.0.tar.gz
-```
-
-Move the extracted folder in the same directory that Hadoop and Java are installed
-```
-root@s01:/home/g_choumos/bds_project# mv pig-0.17.0 /opt
-```
-### 3.2 - Pig Configuration
-We'll need to add some variables in `.bashrc`
-* `PIG_HOME` will hold the path to the pig installation
-* `PATH` will be appended with it
-* `PIG_CLASSPATH` is the directory that contains the core-site.xml, hdfs-site.xml and mapred-site.xml files
-
-So open up bash with and append the following
-```
-export PIG_HOME=/opt/pig-0.17.0
-export PATH =$PATH:/opt/pig-0.17.0/bin
-export PIG_CLASSPATH=$HADOOP_HOME/etc/hadoop
-```
-Then source it manually to let it know of your additions
-```
-root@s01:~# source ~/.bashrc
-```
-
-Time to verify whether the installation was successful
-```
-root@s01:~# pig -version
-Apache Pig version 0.17.0 (r1797386) 
-compiled Jun 02 2017, 15:41:58
-```
-Seems good!
-
-### 3.3 - Preprocessing with Pig
-Start pig
+Start pig specifying that it will use HCatalog
 ```
 root@s01:~# cd /home/g_choumos/bds_project/BigDataSystems-Project
-root@s01:/home/g_choumos/bds_project/BigDataSystems-Project# pig
+root@s01:/home/g_choumos/bds_project/BigDataSystems-Project# pig -useHCatalog
 ```
 Output - Pig starting and showing the grunt prompt
 ```
-17/06/17 11:52:43 INFO pig.ExecTypeProvider: Trying ExecType : LOCAL
-17/06/17 11:52:43 INFO pig.ExecTypeProvider: Trying ExecType : MAPREDUCE
-17/06/17 11:52:43 INFO pig.ExecTypeProvider: Picked MAPREDUCE as the ExecType
-2017-06-17 11:52:44,015 [main] INFO  org.apache.pig.Main - Apache Pig version 0.17.0 (r1797386) compiled Jun 02 2017, 15:41:58
-2017-06-17 11:52:44,015 [main] INFO  org.apache.pig.Main - Logging error messages to: /root/pig_1497700364014.log
-2017-06-17 11:52:44,042 [main] INFO  org.apache.pig.impl.util.Utils - Default bootup file /root/.pigbootup not found
-2017-06-17 11:52:44,523 [main] INFO  org.apache.hadoop.conf.Configuration.deprecation - mapred.job.tracker is deprecated. Instead, use mapreduce.jobtracker.address
-2017-06-17 11:52:44,523 [main] INFO  org.apache.pig.backend.hadoop.executionengine.HExecutionEngine - Connecting to hadoop file system at: hdfs://s01:9000
-2017-06-17 11:52:45,008 [main] INFO  org.apache.pig.backend.hadoop.executionengine.HExecutionEngine - Connecting to map-reduce job tracker at: s01:54311
-2017-06-17 11:52:45,023 [main] INFO  org.apache.pig.PigServer - Pig Script ID for the session: PIG-default-f9dddc19-9b1c-480a-89f7-463095535fb3
-2017-06-17 11:52:45,023 [main] WARN  org.apache.pig.PigServer - ATS is disabled since yarn.timeline-service.enabled set to false
-grunt>
+17/06/17 14:37:39 INFO pig.ExecTypeProvider: Trying ExecType : LOCAL
+17/06/17 14:37:39 INFO pig.ExecTypeProvider: Trying ExecType : MAPREDUCE
+17/06/17 14:37:39 INFO pig.ExecTypeProvider: Picked MAPREDUCE as the ExecType
+2017-06-17 14:37:39,639 [main] INFO  org.apache.pig.Main - Apache Pig version 0.17.0 (r1797386) compiled Jun 02 2017, 15:41:58
+2017-06-17 14:37:39,639 [main] INFO  org.apache.pig.Main - Logging error messages to: /home/g_choumos/pig_1497710259637.log
+2017-06-17 14:37:39,657 [main] INFO  org.apache.pig.impl.util.Utils - Default bootup file /root/.pigbootup not found
+2017-06-17 14:37:40,211 [main] INFO  org.apache.hadoop.conf.Configuration.deprecation - mapred.job.tracker is deprecated. Instead, use mapreduce.jobtracker.address
+2017-06-17 14:37:40,211 [main] INFO  org.apache.pig.backend.hadoop.executionengine.HExecutionEngine - Connecting to hadoop file system at: hdfs://s01:9000
+2017-06-17 14:37:40,750 [main] INFO  org.apache.pig.backend.hadoop.executionengine.HExecutionEngine - Connecting to map-reduce job tracker at: s01:54311
+2017-06-17 14:37:41,125 [main] INFO  org.apache.pig.PigServer - Pig Script ID for the session: PIG-default-35a484cb-8a95-4651-a69d-c2188b328191
+2017-06-17 14:37:41,125 [main] WARN  org.apache.pig.PigServer - ATS is disabled since yarn.timeline-service.enabled set to false
+grunt> 
 ```
 
 We want to handle a CSV file, so we'll register piggybank.jar which holds useful relevant functionality.
@@ -217,9 +294,43 @@ grunt> REL_C = FILTER REL_B BY (year IS NOT NULL) AND (month IS NOT NULL) AND (f
 ```
 
 
+## Step 4 - Load the pre-processed data from Pig to Hive using HCatalog
+
+Start hive metastore service as a background process
+```
+root@s01:/home/g_choumos/bds_project/BigDataSystems-Project# hive --service metastore &
+```
+
+Now create a hive table using the schema we earlier pre-processed in Pig. Notice that we maintain the same order.
+```
+hive> create table aviation(
+> year INT,
+> month INT,
+> flight_num INT,
+> origin STRING,
+> cancelled INT,
+> cancel_code INT,
+> diversion INT)
+> ROW FORMAT DELIMITED FIELDS TERMINATED BY ',' STORED AS TEXTFILE;
+OK
+Time taken: 1.146 seconds
+```
+Issue this command to Pig to register the hcatalog jar
+```
+grunt> REGISTER /opt/apache-hive-1.2.2-bin/hcatalog/share/hcatalog/hive-hcatalog-core-1.2.2.jar
+```
+
+****HERE
+
+
+We are going to issue the following command to Pig in order to load data into Hive
+```
+grunt> STORE REL_C INTO 'aviation' USING org.apache.hive.hcatalog.pig.HCatStorer();
+```
 
 Sources:
 1. https://www.tutorialspoint.com/apache_pig/apache_pig_installation.htm1. 
 2. https://acadgild.com/blog/aviation-data-analysis-using-apache-hive/
 3. https://acadgild.com/blog/aviation-data-analysis-using-apache-pig/
 4. https://stackoverflow.com/questions/25010369/wget-curl-large-file-from-google-drive/39225039#39225039
+5. https://www.tutorialspoint.com/hive/hive_installation.htm
