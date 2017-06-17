@@ -74,6 +74,6 @@ t,Cancelled,CancellationCode,Diverted,CarrierDelay,WeatherDelay,NASDelay,Securit
 
 We will see a bit further below what these data correspond to and which parts of it we are going to actually use.
 
-![Alt](bds_project_diagram.png)
+![Alt](images/bds_project_diagram.png)
 
 
