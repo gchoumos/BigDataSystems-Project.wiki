@@ -650,7 +650,7 @@ sudo ./bin/zeppelin-daemon.sh restart
 And make sure that you bind the newly created interpreter to the note:
 [[https://github.com/gchoumos/BigDataSystems-Project/blob/master/images/zep4.png|alt=Zeppelin hive interpreter binding]]
 
-From the Zeppelin front end, create a new note, name it as you like and select the interpreter to be **jdbc**.
+You can now use Zeppelin's notebook along with the hive interpreter.
 
 Sources and tools used:
 1. https://www.tutorialspoint.com/apache_pig/apache_pig_installation.htm1. 
