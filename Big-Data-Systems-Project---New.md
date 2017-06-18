@@ -673,9 +673,17 @@ tar zxf zeppelin-0.7.2-bin-all.tgz
 mv zeppelin-0.7.2-bin-all /opt
 ```
 
+```
+wget http://archive.apache.org/dist/zeppelin/zeppelin-0.6.0/zeppelin-0.6.0-bin-all.tgz
+tar zxf zeppelin-0.6.0-bin-all.tgz
+```
+
 Move into the folder and install the interpreter
 ```
 cd /opt/zeppelin-0.7.2-bin-all/
+./bin/install-interpreter.sh --all
+
+cd zeppelin-0.6.0-bin-all
 ./bin/install-interpreter.sh --all
 ```
 
@@ -707,9 +715,23 @@ We'll also need to allow incoming traffic to port 9900
 * Save
 
 We are now able to see the zeppelin front end by hitting `http:<external vm ip>:9900`
-[[https://github.com/gchoumos/BigDataSystems-Project/blob/master/images/zep.png|alt=Zeppelin frontend]
+[[https://github.com/gchoumos/BigDataSystems-Project/blob/master/images/zep.png|alt=Zeppelin frontend]]
 
+Click on the anonymous on top of the page and then on the Interpreters option.
 
+In order to have Hive integrated with Zeppelin we have to do the following:
+```
+cp -r $HADOOP_HOME/share/hadoop /opt/zeppelin-0.7.2-bin-all/interpreter
+cp -r $HIVE_HOME/lib /opt/zeppelin-0.7.2-bin-all/interpreter
+```
+
+Then restart Zeppelin
+```
+cd /opt/zeppelin-0.7.2-bin-all/
+sudo ./bin/zeppelin-daemon.sh restart
+```
+
+From the Zeppelin front end, create a new note, name it as you like and select the interpreter to be **jdbc**.
 
 Sources and tools used:
 1. https://www.tutorialspoint.com/apache_pig/apache_pig_installation.htm1. 
