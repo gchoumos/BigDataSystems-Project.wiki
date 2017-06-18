@@ -664,7 +664,50 @@ IAH     43905
 Time taken: 46.781 seconds, Fetched: 10 row(s)
 ```
 
-## Step 6 - Visualisation using Tableau
+## Step 6 - Visualisation using Zeppelin
+
+Download the Zeppelin tarball, untar and move where the rest of the things are
+```
+wget http://apache.forthnet.gr/zeppelin/zeppelin-0.7.2/zeppelin-0.7.2-bin-all.tgz
+tar zxf zeppelin-0.7.2-bin-all.tgz
+mv zeppelin-0.7.2-bin-all /opt
+```
+
+Move into the folder and install the interpreter
+```
+cd /opt/zeppelin-0.7.2-bin-all/
+./bin/install-interpreter.sh --all
+```
+
+Go to the `conf` directory and get a copy of the `zeppelin-env.sh.template` file as `zeppelin-env.sh`
+```
+cd conf
+cp zeppelin-env.sh.template zeppelin-env.sh
+``` 
+
+Append it with the following
+```
+export JAVA_HOME=/opt/jdk1.8.0_101
+export ZEPPELIN_PORT=9900
+export SPARK_HOME=/opt/spark-2.1.0-bin-hadoop2.7
+export HADOOP_CONF_DIR=/opt/hadoop-2.7.3/etc/hadoop/
+```
+
+Now start the Zeppelin Server
+```
+sudo bin/zeppelin-daemon.sh start
+```
+
+We'll also need to allow incoming traffic to port 9900
+* Go to the Networking section of the Google Cloud Platform
+* Select Firewall Rules
+* Create a new Firewall Rule and
+* Let the ip ranges be 0.0.0.0/0
+* Set `tcl:9900` on the ports section
+* Save
+
+We are now able to see the zeppelin front end by hitting `http:<external vm ip>:9900`
+[[https://github.com/gchoumos/BigDataSystems-Project/blob/master/images/zep.png|alt=Zeppelin frontend]
 
 
 
