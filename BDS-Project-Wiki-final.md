@@ -654,14 +654,15 @@ You can now use Zeppelin's notebook along with the hive interpreter.
 
 Sources and tools used:
 1. https://www.tutorialspoint.com/apache_pig/apache_pig_installation.htm1. 
-2. https://acadgild.com/blog/aviation-data-analysis-using-apache-hive/
-3. https://acadgild.com/blog/aviation-data-analysis-using-apache-pig/
-4. https://stackoverflow.com/questions/25010369/wget-curl-large-file-from-google-drive/39225039#39225039
-5. https://www.tutorialspoint.com/hive/hive_installation.htm
-6. https://www.rita.dot.gov/bts/help/aviation/html/understanding.html
-7. https://i.stack.imgur.com/fsW6m.png
-8. https://www.draw.io
-9. https://acadgild.com/blog/connecting-hive-with-tableau/
-10. https://stackoverflow.com/questions/32267359/apache-hive-cannot-connect-to-derbymetastore-db-although-ij-from-derby-can
+2. https://stackoverflow.com/questions/25010369/wget-curl-large-file-from-google-drive/39225039#39225039
+3. https://www.tutorialspoint.com/hive/hive_installation.htm
+4. https://www.rita.dot.gov/bts/help/aviation/html/understanding.html
+5. https://i.stack.imgur.com/fsW6m.png
+6. https://www.draw.io
+7. https://acadgild.com/blog/data-visualization-using-apache-zeppelin/
+8. https://stackoverflow.com/questions/32267359/apache-hive-cannot-connect-to-derbymetastore-db-although-ij-from-derby-can
+9. https://acadgild.com/blog/aviation-data-analysis-using-apache-hive/
+10. https://acadgild.com/blog/aviation-data-analysis-using-apache-pig/
 11. https://stackoverflow.com/questions/28536340/hive-shell-not-opening-when-i-have-hive-site-xml
 12. https://www.cloudera.com/documentation/enterprise/5-8-x/topics/cdh_ig_hive_metastore_configure.html
+13. http://zeppelin.apache.org
